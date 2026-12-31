@@ -1,43 +1,83 @@
 ﻿# quitar-texto-nombre
 
-Script de PowerShell para eliminar una cadena de texto del nombre de los archivos de un directorio.
-
-Por defecto elimina `[Audio Latino]`, pero acepta cualquier texto literal mediante el parámetro `-Texto`. Los caracteres especiales de expresiones regulares se escapan automáticamente, por lo que corchetes, paréntesis y símbolos similares se tratan como texto literal.
+Script de PowerShell para eliminar una cadena de texto del nombre de los archivos de un directorio. Está pensado para limpiezas rápidas de nombres (por ejemplo, quitar etiquetas como `[Audio Latino]`, `1080p`, `[WEB-DL]`, etc.).
 
 ## Archivo
 
 - `quitar_texto_nombre.ps1`
 
-## Uso
+## Requisitos
+
+- Windows con PowerShell 5.1 o superior.
+- Permisos de lectura/escritura sobre el directorio y los archivos a renombrar.
+
+## Sintaxis
 
 ```powershell
-# Elimina "[Audio Latino]" en el directorio actual
-.\quitar_texto_nombre.ps1
-
-# Elimina otro texto
-.\quitar_texto_nombre.ps1 -Texto "[Audio Castellano]"
-
-# Indica un directorio específico
-.\quitar_texto_nombre.ps1 -Directorio "C:\Series\Temporada 1" -Texto "1080p"
-
-# Busca en subcarpetas y simula sin renombrar
-.\quitar_texto_nombre.ps1 -Recurse -WhatIf
-
-# Muestra la ayuda integrada
-.\quitar_texto_nombre.ps1 -Help
+.\quitar_texto_nombre.ps1 [[-Directorio] <string>] [[-Texto] <string>] [-Recurse] [-WhatIf] [-Help]
 ```
 
 ## Parámetros
 
-- `-Directorio`: directorio donde buscar. Por defecto, el directorio actual.
-- `-Texto`: texto a eliminar del nombre. Por defecto, `[Audio Latino]`.
-- `-Recurse`: incluye subcarpetas.
-- `-WhatIf`: muestra qué se renombraría sin aplicar cambios.
-- `-Help`: muestra la ayuda integrada.
+| Parámetro | Tipo | Valor por defecto | Descripción |
+|---|---|---|---|
+| `-Directorio` | `string` | Directorio actual (`Get-Location`) | Carpeta donde se buscan los archivos. |
+| `-Texto` | `string` | `[Audio Latino]` | Texto literal a eliminar del nombre del archivo. No puede estar vacío ni contener solo espacios. |
+| `-Recurse` | `switch` | No | Incluye subcarpetas en la búsqueda. |
+| `-WhatIf` | `switch` | No | Simula la operación y muestra qué se renombraría, sin cambiar archivos. |
+| `-Help` | `switch` | No | Muestra la ayuda integrada y termina. |
 
-## Comportamiento
+También se puede usar la ayuda nativa de PowerShell:
 
-- Usa rutas literales (`-LiteralPath`) para soportar nombres con caracteres especiales.
-- Limpia espacios dobles y espacios al inicio/fin que queden tras eliminar el texto.
-- Si el nuevo nombre ya existe, omite ese archivo y lo reporta como error.
-- No renombra si el texto no produce cambios en el nombre.
+```powershell
+Get-Help .\quitar_texto_nombre.ps1 -Full
+```
+
+## Ejemplos
+
+```powershell
+# 1) Caso por defecto: elimina "[Audio Latino]" en la carpeta actual
+.\quitar_texto_nombre.ps1
+
+# 2) Elimina otro texto literal
+.\quitar_texto_nombre.ps1 -Texto "[Audio Castellano]"
+
+# 3) Trabaja sobre otra carpeta
+.\quitar_texto_nombre.ps1 -Directorio "C:\Series\Temporada 1" -Texto "1080p"
+
+# 4) Incluye subcarpetas y simula primero
+.\quitar_texto_nombre.ps1 -Recurse -WhatIf
+
+# 5) Combinación completa
+.\quitar_texto_nombre.ps1 -Directorio "D:\Peliculas" -Texto "[WEBDL]" -Recurse -WhatIf
+```
+
+## Cómo funciona
+
+1. Valida que `-Texto` no esté vacío.
+2. Valida que `-Directorio` exista, sea accesible y sea una carpeta.
+3. Escapa el texto con `[regex]::Escape()` para tratarlo como literal (los corchetes, paréntesis, puntos, etc. no se interpretan como regex).
+4. Busca archivos (recursivo o no, según `-Recurse`) cuyo nombre contenga el texto.
+5. Para cada coincidencia:
+   - elimina el texto;
+   - colapsa espacios dobles;
+   - recorta espacios al inicio y al final;
+   - omite el archivo si el nombre no cambia;
+   - omite y reporta error si ya existe un archivo con el nombre destino;
+   - renombra con `Rename-Item -LiteralPath`.
+6. Muestra un resumen con cantidad de renombrados y errores.
+
+## Comportamiento ante errores
+
+- Si el directorio no existe o no hay permisos, muestra el error y termina con código de salida `1`.
+- Si no hay coincidencias, informa y termina con código `0`.
+- Si un archivo destino ya existe, no lo sobrescribe: lo marca como error y continúa con los demás.
+- Si falla un renombrado puntual, lo reporta y continúa.
+
+## Recomendación de uso seguro
+
+Ejecute primero con `-WhatIf` para confirmar el resultado, especialmente cuando use `-Recurse`:
+
+```powershell
+.\quitar_texto_nombre.ps1 -Directorio "D:\Videos" -Texto "[Audio Latino]" -Recurse -WhatIf
+```
