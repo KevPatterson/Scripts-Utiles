@@ -8,7 +8,7 @@ Colección de scripts de uso personal para Windows 11. Cada utilidad está separ
 |---|---|---|
 | [`descargar-musica/`](descargar-musica/) | `descargar-musica.ps1` | Descarga audio desde YouTube para una lista fija definida dentro del script, con deduplicación por ID y por nombre. |
 | [`quitar-texto-nombre/`](quitar-texto-nombre/) | `quitar_texto_nombre.ps1` | Renombra archivos eliminando una cadena de texto literal del nombre (por defecto `[Audio Latino]`). |
-| [`optimizacion/`](optimizacion/) | `aplicar-todo.ps1`, `verificar.ps1`, `revertir.ps1` | Conjunto de scripts para aplicar, verificar y revertir ajustes de energía, sistema, juegos, red y seguridad en un HP EliteBook 845 G7 (Windows 11). |
+| [`optimizacion/`](optimizacion/) | `aplicar-todo.ps1`, `verificar.ps1`, `revertir.ps1` | Conjunto de scripts para aplicar, verificar y revertir ajustes de energía, sistema, juegos, red y seguridad en un HP EliteBook 845 G7 (Windows 11) (Aplicable de igual manera a otras PCs, pero fue creado especificamente para este modelo). |
 
 ## Requisitos generales
 
